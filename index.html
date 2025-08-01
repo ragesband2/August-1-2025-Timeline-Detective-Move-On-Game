@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Timeline Detective: Move On Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .game-container {
+            max-width: 900px;
+            width: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e94560;
+        }
+
+        .game-title {
+            font-size: 28px;
+            color: #e94560;
+            text-shadow: 0 0 10px rgba(233, 69, 96, 0.7);
+        }
+
+        .game-stats {
+            display: flex;
+            gap: 20px;
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: #aaa;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #0f3460;
+        }
+
+        .game-board {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            min-height: 400px;
+        }
+
+        .card {
+            width: 100px;
+            height: 140px;
+            background: #0f3460;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.4);
+        }
+
+        .card.selected {
+            border: 3px solid #e94560;
+            transform: scale(1.05);
+        }
+
+        .card.matched {
+            opacity: 0.6;
+            transform: scale(0.9);
+            pointer-events: none;
+        }
+
+        .card-year {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #e94560;
+        }
+
+        .card-event {
+            font-size: 14px;
+            text-align: center;
+            padding: 0 5px;
+        }
+
+        .message-container {
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .message {
+            font-size: 18px;
+            text-align: center;
+            color: #e94560;
+            font-weight: bold;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            background: #e94560;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.3s ease;
+        }
+
+        .btn:hover {
+            background: #c13651;
+        }
+
+        .game-over-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+        }
+
+        .modal-content {
+            background: #16213e;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 0 20px rgba(233, 69, 96, 0.5);
+        }
+
+        .modal-title {
+            font-size: 28px;
+            color: #e94560;
+            margin-bottom: 20px;
+        }
+
+        .modal-message {
+            font-size: 18px;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .level-complete-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+        }
+
+        .timer-bar {
+            width: 100%;
+            height: 10px;
+            background: #333;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .timer-progress {
+            height: 100%;
+            background: linear-gradient(90deg, #0f3460, #e94560);
+            width: 100%;
+            transition: width 0.1s linear;
+        }
+
+        .instructions {
+            background: rgba(15, 52, 96, 0.5);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 16px;
+            line-height: 1.5;
+        }
+
+        .sound-toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: #0f3460;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            color: white;
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        @media (max-width: 768px) {
+            .card {
+                width: 80px;
+                height: 110px;
+            }
+            
+            .game-title {
+                font-size: 20px;
+            }
+            
+            .stat-value {
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <button class="sound-toggle" id="soundToggle">🔊</button>
+    
+    <div class="game-container">
+        <div class="game-header">
+            <h1 class="game-title">Timeline Detective: Move On</h1>
+            <div class="game-stats">
+                <div class="stat-item">
+                    <span class="stat-label">Level</span>
+                    <span class="stat-value" id="level">1</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Score</span>
+                    <span class="stat-value" id="score">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Time</span>
+                    <span class="stat-value" id="timeLeft">10</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="timer-bar">
+            <div class="timer-progress" id="timerProgress"></div>
+        </div>
+        
+        <div class="instructions">
+            <strong>Instructions:</strong> Match 3 cards from the same year to move on from your ex! Use your brain, not your heart. When time runs out, you can't move on to the new year and your ex moves on with a third party in hell! Don't let that happen!
+        </div>
+        
+        <div class="message-container">
+            <div class="message" id="gameMessage">Find 3 cards from the same year to match them!</div>
+        </div>
+        
+        <div class="game-board" id="gameBoard">
+            <!-- Cards will be generated here -->
+        </div>
+        
+        <div class="controls">
+            <button class="btn" id="newGameBtn">New Game</button>
+            <button class="btn" id="pauseBtn">Pause</button>
+            <button class="btn" id="hintBtn">Hint</button>
+        </div>
+    </div>
+    
+    <div class="game-over-modal" id="gameOverModal">
+        <div class="modal-content">
+            <h2 class="modal-title">Game Over!</h2>
+            <p class="modal-message">Time's up! You couldn't move on from your ex. They've moved on with a third party in hell while you're still stuck in the past. Use your brain, not your heart!</p>
+            <button class="btn" id="restartBtn">Try Again</button>
+        </div>
+    </div>
+    
+    <div class="level-complete-modal" id="levelCompleteModal">
+        <div class="modal-content">
+            <h2 class="modal-title">Level Complete!</h2>
+            <p class="modal-message" id="levelCompleteMessage">Congratulations! You've moved on from this ex!</p>
+            <button class="btn" id="nextLevelBtn">Next Level</button>
+        </div>
+    </div>
+
+    <script>
+        // Game variables
+        let currentLevel = 1;
+        let score = 0;
+        let timeLeft = 10; // Changed to 10 seconds
+        let gameActive = false;
+        let selectedCards = [];
+        let matchedPairs = 0;
+        let timerInterval;
+        let soundEnabled = true;
+        
+        // Game events data with years from 2000 to 2100
+        const gameEvents = [
+            { year: "2000", events: ["Millennium Party", "New Year's Kiss", "Y2K Fear"] },
+            { year: "2001", events: ["First Date", "Movie Night", "9/11 Memorial"] },
+            { year: "2002", events: ["Valentine's", "Beach Trip", "Birthday"] },
+            { year: "2003", events: ["Anniversary", "Road Trip", "Holiday"] },
+            { year: "2004", events: ["Moved In", "Adopt Pet", "Concert"] },
+            { year: "2005", events: ["Engagement", "House Hunt", "Vacation"] },
+            { year: "2006", events: ["Wedding", "Honeymoon", "Family Gathering"] },
+            { year: "2007", events: ["First Home", "Renovation", "Housewarming"] },
+            { year: "2008", events: ["Financial Crisis", "Support", "Recovery"] },
+            { year: "2009", events: ["New Beginnings", "Career Change", "Fresh Start"] },
+            { year: "2010", events: ["Travel Together", "Adventure", "Exploration"] },
+            { year: "2011", events: ["Milestone", "Achievement", "Celebration"] },
+            { year: "2012", events: ["End of World", "Apocalypse Party", "Survival"] },
+            { year: "2013", events: ["New Hobby", "Shared Interest", "Growth"] },
+            { year: "2014", events: ["Family Visit", "Reunion", "Gathering"] },
+            { year: "2015", events: ["Big Move", "Relocation", "New City"] },
+            { year: "2016", events: ["Election Stress", "Political Talk", "Debate"] },
+            { year: "2017", events: ["Travel Adventure", "Exotic Trip", "Getaway"] },
+            { year: "2018", events: ["First Date", "Movie Night", "Anniversary"] },
+            { year: "2019", events: ["Valentine's", "Beach Trip", "Birthday"] },
+            { year: "2020", events: ["Lockdown", "Video Call", "Quarantine"] },
+            { year: "2021", events: ["Meet Parents", "Road Trip", "Holiday"] },
+            { year: "2022", events: ["Moved In", "Adopt Pet", "Concert"] },
+            { year: "2023", events: ["Engagement", "House Hunt", "Vacation"] },
+            { year: "2024", events: ["Third Party", "Break Up", "Move On"] },
+            { year: "2025", events: ["New Start", "Fresh Love", "Moving Forward"] },
+            { year: "2026", events: ["Career Peak", "Promotion", "Success"] },
+            { year: "2027", events: ["Home Purchase", "Mortgage", "Investment"] },
+            { year: "2028", events: ["Leap Year", "Extra Day", "Special Moment"] },
+            { year: "2029", events: ["Tech Upgrade", "New Gadgets", "Innovation"] },
+            { year: "2030", events: ["Decade Change", "Reflection", "Future Plans"] },
+            { year: "2031", events: ["Space Travel", "Rocket Launch", "Exploration"] },
+            { year: "2032", events: ["Olympics", "Sports Event", "Competition"] },
+            { year: "2033", events: ["Anniversary", "Milestone", "Celebration"] },
+            { year: "2034", events: ["Health Journey", "Fitness", "Wellness"] },
+            { year: "2035", events: ["Family Expansion", "New Member", "Growth"] },
+            { year: "2036", events: ["Leap Year", "Extra Day", "Special Moment"] },
+            { year: "2037", events: ["Retirement Plan", "Future", "Preparation"] },
+            { year: "2038", events: ["Tech Revolution", "Innovation", "Change"] },
+            { year: "2039", events: ["Travel Dream", "Bucket List", "Adventure"] },
+            { year: "2040", events: ["New Decade", "Celebration", "Future"] },
+            { year: "2041", events: ["Space Colony", "New Home", "Exploration"] },
+            { year: "2042", events: ["Olympics", "Sports Event", "Competition"] },
+            { year: "2043", events: ["AI Integration", "Technology", "Future"] },
+            { year: "2044", events: ["Leap Year", "Extra Day", "Special Moment"] },
+            { year: "2045", events: ["Century Mark", "Milestone", "Achievement"] },
+            { year: "2046", events: ["Virtual Reality", "New World", "Experience"] },
+            { year: "2047", events: ["Climate Action", "Environment", "Change"] },
+            { year: "2048", events: ["Olympics", "Sports Event", "Competition"] },
+            { year: "2049", events: ["Preparation", "Planning", "Future"] },
+            { year: "2050", events: ["Mid-Century", "Celebration", "Achievement"] },
+            { year: "2051", events: ["Space Travel", "Exploration", "Adventure"] },
+            { year: "2052", events: ["Leap Year", "Extra Day", "Special Moment"] },
+            { year: "2053", events: ["Tech Advancement", "Innovation", "Progress"] },
+            { year: "2054", events: ["Olympics", "Sports Event", "Competition"] },
+            { year: "2055", events: ["Anniversary", "Milestone", "Celebration"] },
+            { year: "2056", events: ["Leap Year", "Extra Day", "Special Moment"] },
+            { year: "2057", events: ["New Discovery", "Breakthrough", "Innovation"] },
+            { year: "2058", events: ["Olympics", "Sports Event", "Competition"] },
+            { year: "2059", events: ["Future Planning", "Preparation", "Goals"] },
+            { year: "2060", events: ["New Decade", "Celebration", "Future"] },
+            { year: "2061", events: ["Space Exploration", "New Frontier", "Adventure"] },
+            { year: "2062", events: ["Leap Year", "Extra Day", "Special Moment"] },
+            { year: "2063", events: ["Tech Evolution", "Innovation", "Progress"] },
+            { year: "2064", events: ["Olympics", "Sports Event", "Competition"] },
+            { year: "2065", events: ["Anniversary", "Milestone", "Celebration"] },
+            { year: "2066", events: ["Environmental Focus", "Sustainability", "Change"] },
+            { year: "2067", events: ["Space Colony", "New Home", "Exploration"] },
+            { year: "2068", events: ["Leap Year", "Extra Day", "Special Moment"] },
+            { year: "2069", events: ["Moon Landing", "Space Event", "Achievement"] },
+            { year: "2070", events: ["New Decade", "Celebration", "Future"] },
+            { year: "2071", events: ["Mars Mission", "Space Travel", "Exploration"] },
+            { year: "2072", events: ["Leap Year", "Extra Day", "Special Moment"] },
+            { year: "2073", events: ["AI Revolution", "Technology", "Change"] },
+            { year: "2074", events: ["Olympics", "Sports Event", "Competition"] },
+            { year: "2075", events: ["Anniversary", "Milestone", "Celebration"] },
+            { year: "2076", events: ["Leap Year", "Extra Day", "Special Moment"] },
+            { year: "2077", events: ["Tech Breakthrough", "Innovation", "Progress"] },
+            { year: "2078", events: ["Olympics", "Sports Event", "Competition"] },
+            { year: "2079", events: ["Future Vision", "Planning", "Goals"] },
+            { year: "2080", events: ["New Decade", "Celebration", "Future"] },
+            { year: "2081", events: ["Space Exploration", "New Frontier", "Adventure"] },
+            { year: "2082", events: ["Leap Year", "Extra Day", "Special Moment"] },
+            { year: "2083", events: ["Tech Advancement", "Innovation", "Progress"] },
+            { year: "2084", events: ["Olympics", "Sports Event", "Competition"] },
+            { year: "2085", events: ["Anniversary", "Milestone", "Celebration"] },
+            { year: "2086", events: ["Leap Year", "Extra Day", "Special Moment"] },
+            { year: "2087", events: ["New Discovery", "Breakthrough", "Innovation"] },
+            { year: "2088", events: ["Olympics", "Sports Event", "Competition"] },
+            { year: "2089", events: ["Future Planning", "Preparation", "Goals"] },
+            { year: "2090", events: ["New Decade", "Celebration", "Future"] },
+            { year: "2091", events: ["Space Travel", "Exploration", "Adventure"] },
+            { year: "2092", events: ["Leap Year", "Extra Day", "Special Moment"] },
+            { year: "2093", events: ["Tech Evolution", "Innovation", "Progress"] },
+            { year: "2094", events: ["Olympics", "Sports Event", "Competition"] },
+            { year: "2095", events: ["Anniversary", "Milestone", "Celebration"] },
+            { year: "2096", events: ["Leap Year", "Extra Day", "Special Moment"] },
+            { year: "2097", events: ["AI Integration", "Technology", "Future"] },
+            { year: "2098", events: ["Olympics", "Sports Event", "Competition"] },
+            { year: "2099", events: ["Century End", "Reflection", "Celebration"] },
+            { year: "2100", events: ["New Century", "Celebration", "Future Beginnings"] }
+        ];
+        
+        // Shuffle the game events to randomize the order
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+        
+        // Shuffle the game events
+        const shuffledEvents = shuffleArray([...gameEvents]);
+        
+        // Sound effects (using Web Audio API for simple beeps)
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        
+        function playSound(frequency, duration) {
+            if (!soundEnabled) return;
+            
+            const oscillator = audioContext.createOscillator();
+            const gainNode = audioContext.createGain();
+            
+            oscillator.connect(gainNode);
+            gainNode.connect(audioContext.destination);
+            
+            oscillator.type = 'sine';
+            oscillator.frequency.value = frequency;
+            gainNode.gain.value = 0.2;
+            
+            oscillator.start();
+            oscillator.stop(audioContext.currentTime + duration);
+        }
+        
+        function playMatchSound() {
+            playSound(523.25, 0.2); // C5
+            setTimeout(() => playSound(659.25, 0.2), 100); // E5
+            setTimeout(() => playSound(783.99, 0.3), 200); // G5
+        }
+        
+        function playGameOverSound() {
+            playSound(392, 0.5); // G4
+            setTimeout(() => playSound(349.23, 0.5), 200); // F4
+            setTimeout(() => playSound(329.63, 0.5), 400); // E4
+            setTimeout(() => playSound(261.63, 0.8), 600); // C4
+        }
+        
+        function playLevelCompleteSound() {
+            playSound(523.25, 0.2); // C5
+            setTimeout(() => playSound(659.25, 0.2), 100); // E5
+            setTimeout(() => playSound(783.99, 0.2), 200); // G5
+            setTimeout(() => playSound(1046.50, 0.4), 300); // C6
+        }
+        
+        function playSelectSound() {
+            playSound(440, 0.1); // A4
+        }
+        
+        function playDeselectSound() {
+            playSound(330, 0.1); // E4
+        }
+        
+        // Initialize game
+        function initGame() {
+            currentLevel = 1;
+            score = 0;
+            updateUI();
+            startLevel();
+        }
+        
+        // Start a level
+        function startLevel() {
+            gameActive = true;
+            selectedCards = [];
+            matchedPairs = 0;
+            timeLeft = 10; // Set to 10 seconds for each level
+            updateUI();
+            generateCards();
+            startTimer();
+            
+            // AI voice message (simulated with text)
+            speakMessage(`Level ${currentLevel}. Find 3 cards from the same year to move on!`);
+        }
+        
+        // Generate cards for the game board
+        function generateCards() {
+            const gameBoard = document.getElementById('gameBoard');
+            gameBoard.innerHTML = '';
+            
+            // Calculate how many sets of cards we need based on level
+            const setsNeeded = Math.min(3 + Math.floor(currentLevel / 10), 8); // Increase sets as levels progress
+            const cardsPerSet = 3;
+            
+            // Create card data
+            const cardData = [];
+            for (let i = 0; i < setsNeeded; i++) {
+                const eventSet = shuffledEvents[i % shuffledEvents.length];
+                for (let j = 0; j < cardsPerSet; j++) {
+                    cardData.push({
+                        year: eventSet.year,
+                        event: eventSet.events[j],
+                        id: `${eventSet.year}-${j}`
+                    });
+                }
+            }
+            
+            // Shuffle cards
+            for (let i = cardData.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [cardData[i], cardData[j]] = [cardData[j], cardData[i]];
+            }
+            
+            // Create card elements
+            cardData.forEach((card, index) => {
+                const cardElement = document.createElement('div');
+                cardElement.className = 'card';
+                cardElement.dataset.year = card.year;
+                cardElement.dataset.id = card.id;
+                cardElement.innerHTML = `
+                    <div class="card-year">${card.year}</div>
+                    <div class="card-event">${card.event}</div>
+                `;
+                cardElement.addEventListener('click', () => selectCard(cardElement));
+                gameBoard.appendChild(cardElement);
+            });
+        }
+        
+        // Select a card
+        function selectCard(card) {
+            if (!gameActive || card.classList.contains('matched')) return;
+            
+            if (card.classList.contains('selected')) {
+                // Deselect card
+                card.classList.remove('selected');
+                selectedCards = selectedCards.filter(c => c !== card);
+                playDeselectSound();
+            } else if (selectedCards.length < 3) {
+                // Select card
+                card.classList.add('selected');
+                selectedCards.push(card);
+                playSelectSound();
+                
+                // Check if we have 3 cards selected
+                if (selectedCards.length === 3) {
+                    checkMatch();
+                }
+            }
+            
+            updateMessage(selectedCards.length > 0 ? 
+                `${selectedCards.length} card${selectedCards.length > 1 ? 's' : ''} selected` : 
+                "Find 3 cards from the same year to match them!");
+        }
+        
+        // Check if selected cards match
+        function checkMatch() {
+            const years = selectedCards.map(card => card.dataset.year);
+            const allSameYear = years.every(year => year === years[0]);
+            
+            if (allSameYear) {
+                // Match found
+                selectedCards.forEach(card => {
+                    card.classList.add('matched');
+                });
+                
+                matchedPairs++;
+                score += 10 * currentLevel;
+                playMatchSound();
+                
+                // AI voice message (simulated with text)
+                speakMessage(`Great! You've moved on from ${years[0]}!`);
+                
+                // Check if level is complete
+                const totalPairs = document.querySelectorAll('.card').length / 3;
+                if (matchedPairs >= totalPairs) {
+                    levelComplete();
+                } else {
+                    updateMessage("Match found! Keep going!");
+                }
+            } else {
+                // No match
+                updateMessage("These cards don't match! Try again!");
+                setTimeout(() => {
+                    selectedCards.forEach(card => {
+                        card.classList.remove('selected');
+                    });
+                    selectedCards = [];
+                    updateMessage("Find 3 cards from the same year to match them!");
+                }, 1000);
+            }
+            
+            selectedCards = [];
+        }
+        
+        // Level complete
+        function levelComplete() {
+            gameActive = false;
+            clearInterval(timerInterval);
+            playLevelCompleteSound();
+            
+            document.getElementById('levelCompleteMessage').textContent = 
+                `Congratulations! You've completed level ${currentLevel} and earned ${10 * currentLevel} points!`;
+            document.getElementById('levelCompleteModal').style.display = 'flex';
+        }
+        
+        // Game over
+        function gameOver() {
+            gameActive = false;
+            clearInterval(timerInterval);
+            playGameOverSound();
+            
+            // AI voice message (simulated with text)
+            speakMessage("Game over! You couldn't move on from your ex. They've moved on with a third party in hell!");
+            
+            document.getElementById('gameOverModal').style.display = 'flex';
+        }
+        
+        // Start timer
+        function startTimer() {
+            clearInterval(timerInterval);
+            updateTimerDisplay();
+            
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+                
+                if (timeLeft <= 0) {
+                    gameOver();
+                } else if (timeLeft <= 3) {
+                    // Warning when time is running out
+                    updateMessage(`Hurry up! Only ${timeLeft} seconds left to move on!`);
+                }
+            }, 1000);
+        }
+        
+        // Update timer display
+        function updateTimerDisplay() {
+            document.getElementById('timeLeft').textContent = timeLeft;
+            
+            // Update timer bar - max time is always 10 seconds
+            const percentage = (timeLeft / 10) * 100;
+            document.getElementById('timerProgress').style.width = `${percentage}%`;
+        }
+        
+        // Update UI
+        function updateUI() {
+            document.getElementById('level').textContent = currentLevel;
+            document.getElementById('score').textContent = score;
+            document.getElementById('timeLeft').textContent = timeLeft;
+        }
+        
+        // Update message
+        function updateMessage(message) {
+            document.getElementById('gameMessage').textContent = message;
+        }
+        
+        // Simulate AI voice message
+        function speakMessage(message) {
+            updateMessage(message);
+            // In a real implementation, you would use a text-to-speech API here
+            console.log(`AI Voice: ${message}`);
+        }
+        
+        // Event listeners
+        document.getElementById('newGameBtn').addEventListener('click', () => {
+            if (confirm('Are you sure you want to start a new game?')) {
+                initGame();
+            }
+        });
+        
+        document.getElementById('pauseBtn').addEventListener('click', () => {
+            if (gameActive) {
+                gameActive = false;
+                clearInterval(timerInterval);
+                document.getElementById('pauseBtn').textContent = 'Resume';
+                updateMessage('Game Paused');
+            } else {
+                gameActive = true;
+                startTimer();
+                document.getElementById('pauseBtn').textContent = 'Pause';
+                updateMessage('Game Resumed');
+            }
+        });
+        
+        document.getElementById('hintBtn').addEventListener('click', () => {
+            if (!gameActive) return;
+            
+            // Find a potential match
+            const cards = Array.from(document.querySelectorAll('.card:not(.matched)'));
+            const yearGroups = {};
+            
+            cards.forEach(card => {
+                const year = card.dataset.year;
+                if (!yearGroups[year]) {
+                    yearGroups[year] = [];
+                }
+                yearGroups[year].push(card);
+            });
+            
+            // Find a year with at least 3 cards
+            for (const year in yearGroups) {
+                if (yearGroups[year].length >= 3) {
+                    // Highlight one card from this group
+                    yearGroups[year][0].style.border = '3px solid #ffcc00';
+                    setTimeout(() => {
+                        yearGroups[year][0].style.border = '';
+                    }, 2000);
+                    
+                    updateMessage(`Hint: Look for cards from ${year}!`);
+                    playSound(440, 0.2);
+                    return;
+                }
+            }
+            
+            updateMessage("No hints available!");
+        });
+        
+        document.getElementById('restartBtn').addEventListener('click', () => {
+            document.getElementById('gameOverModal').style.display = 'none';
+            initGame();
+        });
+        
+        document.getElementById('nextLevelBtn').addEventListener('click', () => {
+            document.getElementById('levelCompleteModal').style.display = 'none';
+            currentLevel++;
+            startLevel();
+        });
+        
+        document.getElementById('soundToggle').addEventListener('click', () => {
+            soundEnabled = !soundEnabled;
+            document.getElementById('soundToggle').textContent = soundEnabled ? '🔊' : '🔇';
+        });
+        
+        // Initialize the game when page loads
+        window.addEventListener('load', initGame);
+    </script>
+</body>
+</html>
